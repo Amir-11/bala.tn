@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Bala project rules
+
+- All backend access goes through `src/lib/bala.ts`; components and the store never import the backend client. Why: one place to keep the "no direct table writes" rule.
+- The shop never writes to tables: it reads `items`, `bales`, `settings` and calls the `hold_item`, `release_item`, `get_bag`, `place_order` database functions. Why: holds and orders must be decided by the database, not the browser.
+- Shared state lives in the zustand store `src/lib/store.ts`; pure rules (filters, phone format, countdown text) live in `src/lib/format.ts` with tests in `src/test/`. Why: rules stay testable without a browser.
+- Delivery fee, hold minutes and bag limit come from the `settings` table, never hard-coded in UI. Why: the owner changes them without a code change.
+- Sheet and bag use the native `<dialog>` with `showModal()`; toasts use a manual popover. Why: native focus trap and top-layer stacking.
+- Shop components live in `src/components/bala/`; looks are tokens and classes in `src/styles.css`. Why: one design source.

@@ -1,23 +1,49 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { BagDrawer } from "@/components/bala/BagDrawer";
+import { DropBar } from "@/components/bala/DropBar";
+import { Footer } from "@/components/bala/Footer";
+import { Header } from "@/components/bala/Header";
+import { Hero } from "@/components/bala/Hero";
+import { PieceSheet } from "@/components/bala/PieceSheet";
+import { Racks } from "@/components/bala/Racks";
+import { Toasts } from "@/components/bala/Toast";
+import { useBala } from "@/lib/store";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const TITLE = "bala · la frippe en ligne, chaque pièce existe une seule fois";
+const DESCRIPTION =
+  "Coupe la ficelle et fouille la bala de la semaine : vestes, jeans, chemises et robes de seconde main, une seule pièce de chaque. Livraison partout en Tunisie, paiement cash.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const init = useBala((s) => s.init);
+  useEffect(() => init(), [init]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      <DropBar />
+      <Header />
+      <main>
+        <Hero />
+        <Racks />
+      </main>
+      <Footer />
+      <PieceSheet />
+      <BagDrawer />
+      <Toasts />
     </div>
   );
 }
