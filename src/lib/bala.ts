@@ -1,5 +1,5 @@
 // All data access for the shop lives here: reads, the four shop actions and the live channel.
-// Nothing else talks to the backend, and nothing here writes to a table directly.
+// Nothing here writes to a table directly. The admin's writes live in ./bala-admin.ts.
 import { supabase } from "@/integrations/supabase/client";
 import { DEMO_ITEMS } from "./demo-items";
 import type { CheckoutForm } from "./format";
@@ -161,13 +161,13 @@ function demoEmit(item: Item) {
 
 // ---------- reads ----------
 
-type ItemRow = Omit<Item, "category" | "status" | "measurements"> & {
+export type ItemRow = Omit<Item, "category" | "status" | "measurements"> & {
   category: string;
   status: string;
   measurements: unknown;
 };
 
-function toItem(row: ItemRow): Item {
+export function toItem(row: ItemRow): Item {
   const measurements: Record<string, number> = {};
   if (row.measurements && typeof row.measurements === "object") {
     for (const [k, v] of Object.entries(row.measurements as Record<string, unknown>)) {
@@ -182,7 +182,7 @@ function toItem(row: ItemRow): Item {
   };
 }
 
-const ITEM_COLUMNS =
+export const ITEM_COLUMNS =
   "id, name, category, size, price, brand, condition, measurements, color, photos, status, hold_expires_at, position";
 
 export async function fetchItems(): Promise<Item[]> {
@@ -324,6 +324,19 @@ export async function placeOrder(form: CheckoutForm, deliveryFee: number): Promi
   });
   if (error || !data) throw toBalaError(error ?? new BalaError("network"));
   return data as OrderResult;
+}
+
+// ---------- sign-in changes (admin only; shoppers stay anonymous) ----------
+
+export type AuthChange = "SIGNED_IN" | "SIGNED_OUT" | "USER_UPDATED";
+
+/** Calls back only when who is signed in changes, never on token refreshes. */
+export function onAuthChange(onChange: (event: AuthChange) => void): () => void {
+  if (!isConfigured) return () => undefined;
+  const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") onChange(event);
+  });
+  return () => data.subscription.unsubscribe();
 }
 
 // ---------- live rack ----------

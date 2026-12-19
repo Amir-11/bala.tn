@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { onAuthChange } from "../lib/bala";
 
 // Runs before paint so a dark-mode shopper never sees a light flash.
 const THEME_SCRIPT = `try{var t=localStorage.getItem("bala-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
@@ -130,6 +131,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  // The one place that reacts to a sign-in or sign-out (only the admin signs in).
+  useEffect(
+    () =>
+      onAuthChange((event) => {
+        void router.invalidate();
+        if (event === "SIGNED_OUT") return;
+        void queryClient.invalidateQueries();
+        if (event === "SIGNED_IN" && router.state.location.pathname === "/auth") {
+          void router.navigate({ to: "/admin", replace: true });
+        }
+      }),
+    [router, queryClient],
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
