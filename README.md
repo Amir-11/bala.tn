@@ -1,26 +1,19 @@
-# Bale Unravel Style Shop
+# bala.
 
-10000x aha moment final product use ur max power
+Online Tunisian fripe and one-of-one bale drop storefront with live hanging racks, price and size filters, 15-minute bag holds, and admin controls.
 
-This project was built with [Lovable](https://lovable.dev).
+## Features
+- Drop countdown banner and one-of-one bale reveal flow
+- Category carousels (vestes, jeans, etc.) with price and size filters
+- COD delivery in DT and temporary bag reservation
+- Admin management routes for stock and drops
 
-**Live app**: https://bale-unravel-style-shop.lovable.app
+## Tech Stack
+- React, TypeScript, Vite, Tailwind CSS
+- Drizzle ORM, Supabase, Bun
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/bb396b3f-8ec6-4032-b4e5-008b29a29e4f).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+## Local Setup
+```bash
+bun install
+bun run dev
 ```
