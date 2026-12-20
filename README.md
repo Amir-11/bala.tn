@@ -11,6 +11,9 @@ Online Tunisian fripe and one-of-one bale drop storefront with live hanging rack
 ## Tech Stack
 - React, TypeScript, Vite, Tailwind CSS
 - Drizzle ORM, Supabase, Bun
+- <img width="1131" height="827" alt="bala2" src="https://github.com/user-attachments/assets/5eebba3c-8968-4d54-8312-b3ad71a7ac52" />
+<img width="621" height="881" alt="bala" src="https://github.com/user-attachments/assets/29461b8f-8c8f-4438-94b3-301a5e230836" />
+
 
 ## Local Setup
 ```bash
