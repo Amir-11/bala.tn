@@ -169,9 +169,9 @@ export function AdminPage({ email, onSignOut }: { email: string | null; onSignOu
                   aria-label={`Modifier ${item.name}`}
                   className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md border-2 border-border bg-card p-2.5 text-left text-card-foreground shadow-hard-sm"
                 >
-                  <span className="grid size-16 shrink-0 place-items-center rounded-sm border-2 border-border bg-background p-1">
+                  <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-sm border-2 border-border bg-background">
                     {item.photos[0] ? (
-                      <GarmentImage category={item.category} color={item.color} photo={item.photos[0]} className="size-full object-contain" />
+                      <GarmentImage category={item.category} color={item.color} photo={item.photos[0]} className="size-13 object-contain" />
                     ) : (
                       <ImagePlus className="size-6 text-muted-foreground" aria-hidden="true" />
                     )}

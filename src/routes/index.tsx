@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { Backdrop } from "@/components/bala/Backdrop";
 import { BagDrawer } from "@/components/bala/BagDrawer";
 import { DropBar } from "@/components/bala/DropBar";
 import { Footer } from "@/components/bala/Footer";
@@ -33,7 +34,8 @@ function Index() {
   useEffect(() => init(), [init]);
 
   return (
-    <div className="min-h-screen">
+    <div className="relative isolate min-h-screen">
+      <Backdrop />
       <DropBar />
       <Header />
       <main>

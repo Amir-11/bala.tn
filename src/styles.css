@@ -915,3 +915,42 @@ dialog.drawer {
     height: min(40rem, calc(100dvh - 3rem));
   }
 }
+
+/* ---------- Page backdrop: drifting tarp weave + bobbing market doodles ---------- */
+.backdrop-weave {
+  position: fixed;
+  /* One 22px tile larger than the screen on every side, so the drift never shows an edge. */
+  inset: -22px;
+  z-index: -30;
+  background-image:
+    radial-gradient(circle at 11px 11px, color-mix(in oklab, var(--foreground) 20%, transparent) 1.3px, transparent 1.8px),
+    repeating-linear-gradient(45deg, color-mix(in oklab, var(--tarp) 9%, transparent) 0 2px, transparent 2px 15.556px),
+    repeating-linear-gradient(-45deg, color-mix(in oklab, var(--tarp) 9%, transparent) 0 2px, transparent 2px 15.556px);
+  background-size: 22px 22px, auto, auto;
+  animation: backdrop-drift 9s linear infinite;
+  will-change: transform;
+}
+@keyframes backdrop-drift {
+  to {
+    transform: translate3d(22px, 22px, 0);
+  }
+}
+.backdrop-doodle {
+  rotate: var(--turn, 0deg);
+  animation: doodle-bob 8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes doodle-bob {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate3d(0, -14px, 0) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-weave,
+  .backdrop-doodle {
+    animation: none;
+  }
+}

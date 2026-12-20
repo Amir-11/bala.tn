@@ -64,6 +64,11 @@ export function PieceEditor({
   const last = useRef<Item | undefined>(undefined);
   if (item) last.current = item;
   const shownItem = item ?? last.current;
+  // A fresh form every time the panel opens, so a second edit starts from what was just saved.
+  const opens = useRef(0);
+  const wasOpen = useRef(false);
+  if (item && !wasOpen.current) opens.current += 1;
+  wasOpen.current = item !== undefined;
   const ref = useDialog(item !== undefined);
   const titleId = useId();
 
@@ -77,7 +82,7 @@ export function PieceEditor({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {shownItem && <EditorForm key={shownItem.id} item={shownItem} titleId={titleId} onClose={onClose} onSaved={onSaved} />}
+      {shownItem && <EditorForm key={`${shownItem.id}-${opens.current}`} item={shownItem} titleId={titleId} onClose={onClose} onSaved={onSaved} />}
     </dialog>
   );
 }
@@ -199,8 +204,8 @@ function EditorForm({
           <ul className="mt-2 grid grid-cols-3 gap-2">
             {form.photos.map((photo, i) => (
               <li key={photo} className="min-w-0">
-                <div className="grid aspect-[3/4] place-items-center rounded-sm border-2 border-border bg-background p-1">
-                  <img src={photo} alt={`Photo ${i + 1}`} className="size-full object-contain" />
+                <div className="relative aspect-[3/4] overflow-hidden rounded-sm border-2 border-border bg-background">
+                  <img src={photo} alt={`Photo ${i + 1}`} className="absolute inset-1 size-[calc(100%-0.5rem)] object-contain" />
                 </div>
                 <div className="mt-1 space-y-1 text-sm font-semibold">
                   {i === 0 ? (
