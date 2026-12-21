@@ -52,7 +52,7 @@ export function Header() {
             onClick={openBag}
             className="btn-press flex h-11 items-center gap-2 rounded-md border-2 border-ink bg-tag px-3 font-bold text-tag-foreground"
           >
-            <ShoppingBag className="size-5 shrink-0" aria-hidden="true" />
+            <ShoppingBag key={bag.length} className={`size-5 shrink-0${bag.length > 0 ? " bag-bump" : ""}`} aria-hidden="true" />
             <span className="whitespace-nowrap">
               Mon sac ({bag.length})
               {left !== null && (

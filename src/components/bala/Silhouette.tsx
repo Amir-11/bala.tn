@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Category } from "@/lib/bala";
 
 const SHAPES: Record<Category, { box: string; body: string; details: string[] }> = {
@@ -70,9 +71,17 @@ export function GarmentImage({
   eager?: boolean;
   className?: string;
 }) {
+  // Tracks the photo's arrival so the racks can show a placeholder shape, then fade the piece in.
+  const [ready, setReady] = useState(false);
   if (!photo) return <Silhouette category={category} color={color} {...(className ? { className } : {})} />;
   return (
     <img
+      ref={(el) => {
+        if (el?.complete && el.naturalWidth > 0) setReady(true);
+      }}
+      onLoad={() => setReady(true)}
+      onError={() => setReady(true)}
+      data-ready={ready}
       src={photo}
       alt={alt}
       draggable={false}

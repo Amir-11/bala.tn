@@ -1,3 +1,5 @@
+import { Scissors } from "lucide-react";
+
 const CLOTHS = [
   { left: "12%", color: "#E63B2E", r: "-9deg", up: "-46%", d: "120ms" },
   { left: "32%", color: "#FFE53B", r: "5deg", up: "-62%", d: "40ms" },
@@ -42,6 +44,9 @@ export function Bale({ open, number }: { open: boolean; number: number }) {
           strokeLinecap="round"
         />
       </svg>
+      <span className="bale-snip" aria-hidden="true">
+        <Scissors className="size-5 -rotate-90" />
+      </span>
       <div className="bale-label">
         <span className="block text-[clamp(1.5rem,6vw,2.1rem)]">BALA N°{number}</span>
         <span className="mt-1 block text-[clamp(0.95rem,3.6vw,1.2rem)]">arrivage</span>

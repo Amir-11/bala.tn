@@ -65,7 +65,12 @@ export const Hanger = memo(function Hanger({
           {held && <span className="hanger-held">{mine ? "dans ton sac" : "dans un sac"}</span>}
         </span>
         <span className="mt-2 block px-1">
-          <span className="line-clamp-2 text-[0.92rem] leading-tight font-semibold text-balance">{item.name}</span>
+          {item.brand && (
+            <span className="mb-0.5 block truncate text-[0.68rem] leading-4 font-bold tracking-wider text-primary uppercase dark:text-tag">
+              {item.brand}
+            </span>
+          )}
+          <span className="hanger-name line-clamp-2 text-[0.92rem] leading-tight font-semibold text-balance">{item.name}</span>
           <span className="mt-1 inline-block rounded-sm border-2 border-border px-1.5 text-xs leading-5 font-bold">
             {item.size}
           </span>

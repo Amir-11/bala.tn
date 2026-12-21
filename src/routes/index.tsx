@@ -6,8 +6,10 @@ import { DropBar } from "@/components/bala/DropBar";
 import { Footer } from "@/components/bala/Footer";
 import { Header } from "@/components/bala/Header";
 import { Hero } from "@/components/bala/Hero";
+import { HowItWorks } from "@/components/bala/HowItWorks";
 import { PieceSheet } from "@/components/bala/PieceSheet";
 import { Racks } from "@/components/bala/Racks";
+import { RailNav } from "@/components/bala/RailNav";
 import { Toasts } from "@/components/bala/Toast";
 import { useBala } from "@/lib/store";
 
@@ -40,7 +42,9 @@ function Index() {
       <Header />
       <main>
         <Hero />
+        <RailNav />
         <Racks />
+        <HowItWorks />
       </main>
       <Footer />
       <PieceSheet />
