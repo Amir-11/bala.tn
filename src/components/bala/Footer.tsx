@@ -35,6 +35,9 @@ export function Footer() {
               Conditions
             </a>
           </nav>
+          <p className="mt-3 text-xs text-muted-foreground">
+            © 2027 Devved By Amir @upgradrrr
+          </p>
         </div>
         <a
           href="#top"
