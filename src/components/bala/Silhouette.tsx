@@ -24,7 +24,6 @@ const SHAPES: Record<Category, { box: string; body: string; details: string[] }>
   },
 };
 
-/** Drawn stand-in for a piece without a photo, in the piece's own colour. */
 export function Silhouette({
   category,
   color,
@@ -71,16 +70,21 @@ export function GarmentImage({
   eager?: boolean;
   className?: string;
 }) {
-  // Tracks the photo's arrival so the racks can show a placeholder shape, then fade the piece in.
   const [ready, setReady] = useState(false);
-  if (!photo) return <Silhouette category={category} color={color} {...(className ? { className } : {})} />;
+  const [failed, setFailed] = useState(false);
+
+  if (!photo || failed) {
+    return <Silhouette category={category} color={color} {...(className ? { className } : {})} />;
+  }
+
   return (
     <img
-      ref={(el) => {
-        if (el?.complete && el.naturalWidth > 0) setReady(true);
+      key={photo}
+      onLoad={(e) => {
+        if (e.currentTarget.naturalWidth > 0) setReady(true);
+        else setFailed(true);
       }}
-      onLoad={() => setReady(true)}
-      onError={() => setReady(true)}
+      onError={() => setFailed(true)}
       data-ready={ready}
       src={photo}
       alt={alt}
