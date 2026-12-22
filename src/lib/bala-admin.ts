@@ -55,7 +55,11 @@ export async function checkAdmin(userId: string): Promise<boolean> {
 
 /** Resolves true when the session is ready here, false when the browser is leaving for the provider. */
 export async function signIn(provider: "google" | "lovable"): Promise<boolean> {
-  const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` });
+  // Google would otherwise silently reuse the last account, so a person who signed in with the wrong one could never switch.
+  const result = await lovable.auth.signInWithOAuth(provider, {
+    redirect_uri: `${window.location.origin}/auth`,
+    ...(provider === "google" ? { extraParams: { prompt: "select_account" } } : {}),
+  });
   if (result.error) throw new AdminError("sign_in");
   return !result.redirected;
 }
