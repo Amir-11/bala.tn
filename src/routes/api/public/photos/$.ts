@@ -9,18 +9,16 @@ export const Route = createFileRoute("/api/public/photos/$")({
     handlers: {
       GET: async ({ params }) => {
         const path = params._splat ?? "";
-        const url = process.env["SUPABASE_URL"];
-        const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-        if (!PHOTO_PATH.test(path) || !url || !key) return new Response("Not found", { status: 404 });
+        if (!PHOTO_PATH.test(path)) return new Response("Not found", { status: 404 });
 
-        const file = await fetch(`${url.replace(/\/+$/, "")}/storage/v1/object/authenticated/piece-photos/${path}`, {
-          headers: { apikey: key },
-        });
-        if (!file.ok || !file.body) return new Response("Not found", { status: 404 });
+        // The photo files themselves are closed to visitors: only this handler reads them, one exact file at a time.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: file, error } = await supabaseAdmin.storage.from("piece-photos").download(path);
+        if (error || !file) return new Response("Not found", { status: 404 });
 
-        return new Response(file.body, {
+        return new Response(file, {
           headers: {
-            "content-type": file.headers.get("content-type") ?? "image/webp",
+            "content-type": file.type || "image/webp",
             // File names are random and never reused, so a photo can be cached for good.
             "cache-control": "public, max-age=31536000, immutable",
             "x-content-type-options": "nosniff",
