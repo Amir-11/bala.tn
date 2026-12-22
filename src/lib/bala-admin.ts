@@ -6,7 +6,19 @@ import { ITEM_COLUMNS, toItem, type Item, type ItemRow } from "./bala";
 import type { PieceValues } from "./piece-form";
 
 export type AdminUser = { id: string; email: string | null };
-export type AdminErrorCode = "forbidden" | "already_ordered" | "photo_type" | "photo_too_big" | "sign_in" | "network";
+export type AdminErrorCode =
+  | "forbidden"
+  | "already_ordered"
+  | "photo_type"
+  | "photo_too_big"
+  | "sign_in"
+  | "bad_login"
+  | "email_not_confirmed"
+  | "weak_password"
+  | "same_password"
+  | "too_many_tries"
+  | "link_expired"
+  | "network";
 
 export class AdminError extends Error {
   code: AdminErrorCode;
@@ -28,6 +40,18 @@ export function adminErrorMessage(code: AdminErrorCode): string {
       return "Photo trop lourde (5 Mo max). Choisis-en une plus légère.";
     case "sign_in":
       return "La connexion n'a pas abouti. Réessaie.";
+    case "bad_login":
+      return "Email ou mot de passe incorrect. Si tu n'as jamais choisi de mot de passe, passe par « Mot de passe oublié ».";
+    case "email_not_confirmed":
+      return "Ton email n'est pas encore confirmé. Ouvre le lien reçu par email, puis reconnecte-toi.";
+    case "weak_password":
+      return "Mot de passe trop facile à deviner. Choisis-en un plus long ou moins courant.";
+    case "same_password":
+      return "C'est déjà ton mot de passe actuel. Choisis-en un nouveau.";
+    case "too_many_tries":
+      return "Trop d'essais d'affilée. Attends quelques minutes avant de réessayer.";
+    case "link_expired":
+      return "Ce lien n'est plus valable. Redemande un email depuis la page de connexion.";
     default:
       return "Pas de connexion. Vérifie ton réseau et réessaie.";
   }
@@ -54,14 +78,73 @@ export async function checkAdmin(userId: string): Promise<boolean> {
 }
 
 /** Resolves true when the session is ready here, false when the browser is leaving for the provider. */
-export async function signIn(provider: "google" | "lovable"): Promise<boolean> {
+export async function signInWithGoogle(): Promise<boolean> {
   // Google would otherwise silently reuse the last account, so a person who signed in with the wrong one could never switch.
-  const result = await lovable.auth.signInWithOAuth(provider, {
+  const result = await lovable.auth.signInWithOAuth("google", {
     redirect_uri: `${window.location.origin}/auth`,
-    ...(provider === "google" ? { extraParams: { prompt: "select_account" } } : {}),
+    extraParams: { prompt: "select_account" },
   });
   if (result.error) throw new AdminError("sign_in");
   return !result.redirected;
+}
+
+function authError(error: { code?: string | undefined; status?: number | undefined }): AdminError {
+  switch (error.code) {
+    case "invalid_credentials":
+      return new AdminError("bad_login");
+    case "email_not_confirmed":
+      return new AdminError("email_not_confirmed");
+    case "weak_password":
+      return new AdminError("weak_password");
+    case "same_password":
+      return new AdminError("same_password");
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return new AdminError("too_many_tries");
+    case "session_not_found":
+    case "otp_expired":
+      return new AdminError("link_expired");
+    default:
+      if (error.status === 429) return new AdminError("too_many_tries");
+      return new AdminError(error.status !== undefined && error.status >= 400 && error.status < 500 ? "sign_in" : "network");
+  }
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+  if (error) throw authError(error);
+}
+
+/**
+ * "check_email": a confirmation link was sent, nobody is signed in yet.
+ * "exists": this email already has an account (for example through Google), so it needs the forgotten-password path.
+ */
+export async function signUpWithEmail(email: string, password: string): Promise<"signed_in" | "check_email" | "exists"> {
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { emailRedirectTo: `${window.location.origin}/auth` },
+  });
+  if (error) {
+    if (error.code === "user_already_exists") return "exists";
+    throw authError(error);
+  }
+  if (data.session) return "signed_in";
+  return data.user && (data.user.identities ?? []).length === 0 ? "exists" : "check_email";
+}
+
+/** Sends the link to choose a new password. Also how a Google-only account gets its first password. */
+export async function sendPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+  if (error) throw authError(error);
+}
+
+/** Only for the page opened from the reset email: the link itself is the proof, no current password is asked. */
+export async function setNewPassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw authError(error);
 }
 
 export async function signOut(): Promise<void> {

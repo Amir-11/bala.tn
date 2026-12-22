@@ -62,3 +62,19 @@ describe("checkout form", () => {
     expect(validateCheckout({ name: "Ahmed Ben Ali", phone: "+216 22 123 456", address: "12 rue de Marseille", city: "Tunis" })).toEqual({});
   });
 });
+
+describe("admin sign-in form", () => {
+  it("refuses a malformed email and accepts a normal one", async () => {
+    const { validateLogin } = await import("@/lib/format");
+    expect(validateLogin("pas-un-email", null, false).email).toBeDefined();
+    expect(validateLogin("  nom@gmail.com ", null, false)).toEqual({});
+  });
+
+  it("asks for 8 characters only when a password is being chosen", async () => {
+    const { validateLogin } = await import("@/lib/format");
+    expect(validateLogin("nom@gmail.com", "court", true).password).toBeDefined();
+    expect(validateLogin("nom@gmail.com", "court", false)).toEqual({});
+    expect(validateLogin("nom@gmail.com", "", false).password).toBeDefined();
+    expect(validateLogin("nom@gmail.com", "12345678", true)).toEqual({});
+  });
+});

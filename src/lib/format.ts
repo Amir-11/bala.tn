@@ -95,3 +95,22 @@ export const pieces = (n: number) => `${n} ${n > 1 ? "pièces" : "pièce"}`;
 export function hangerLabel(name: string, size: string, price: number): string {
   return `${name}, taille ${size}, ${price} dinars`;
 }
+
+// ---------- admin sign-in ----------
+
+export const MIN_PASSWORD = 8;
+
+export type LoginErrors = { email?: string; password?: string };
+
+/** `choosing` is true when the person picks a password (new account, reset); signing in only needs one typed. */
+export function validateLogin(email: string, password: string | null, choosing: boolean): LoginErrors {
+  const errors: LoginErrors = {};
+  const mail = email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) || mail.length > 254) errors.email = "Écris un email valide, par exemple nom@gmail.com.";
+  if (password !== null) {
+    if (password.length === 0) errors.password = "Écris ton mot de passe.";
+    else if (choosing && password.length < MIN_PASSWORD) errors.password = `Au moins ${MIN_PASSWORD} caractères.`;
+    else if (password.length > 72) errors.password = "72 caractères au maximum.";
+  }
+  return errors;
+}
